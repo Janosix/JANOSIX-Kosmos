@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JANOSIX — Tajemnice Wszechświata</title>
+<link rel="icon" href="data:,">
+<style>
+  /* ===== Ogólny styl (ciemny, "kosmiczny", profesjonalny) ===== */
+  :root{
+    --accent:#00f0e0;
+    --accent-2:#7afcff;
+    --muted:#9fbfd0;
+    --card-bg: rgba(6,10,14,0.72);
+    --glass: rgba(255,255,255,0.03);
+    --radius:14px;
+    --max-width:1100px;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#000; color:#eaf6ff;}
+  .wrap{max-width:var(--max-width);margin:18px auto;padding:18px;}
+  header{text-align:center;padding:18px 8px;margin-bottom:10px;}
+  header h1{margin:4px 0;color:var(--accent);letter-spacing:1px;font-weight:800;}
+  header p{margin:0;color:var(--muted)}
+  nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));border-radius:12px;border:1px solid rgba(255,255,255,0.03);}
+  nav a{color:var(--accent);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600}
+  nav a:hover{background:rgba(0,255,216,0.06);color:var(--accent-2)}
+  /* sekcje */
+  .section{background:var(--card-bg);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:0 10px 40px rgba(0,0,0,0.6);border:1px solid rgba(0,255,216,0.04)}
+  h2{color:var(--accent);margin:4px 0 12px}
+  p.lead{color:var(--muted);margin-top:6px}
+  .two-col{display:grid;grid-template-columns:1fr 420px;gap:18px}
+  @media(max-width:980px){ .two-col{grid-template-columns:1fr;}}
+  /* galeria */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .gallery img{width:100%;height:110px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.03);transition:transform .18s,box-shadow .18s;}
+  .gallery img:hover{transform:scale(1.03);box-shadow:0 12px 30px rgba(0,255,216,0.08)}
+  /* przyciski */
+  .btn{background:var(--accent);color:#001;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,255,216,0.06)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04)}
+  .small{padding:6px 8px;font-size:0.9rem}
+  /* formularze */
+  label{display:block;color:var(--muted);font-weight:600;margin:8px 0 6px}
+  input[type=text], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#eaf6ff;outline:none}
+  textarea{min-height:100px}
+  /* canvas/metody */
+  canvas{width:100%;height:100%;display:block;border-radius:12px}
+  .map-box{height:420px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(16,18,24,0.5), rgba(3,6,10,0.7));border:1px solid rgba(255,255,255,0.02)}
+  .legend{display:flex;gap:10px;align-items:center;color:var(--muted);margin-top:8px}
+  .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  /* modal */
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.98);min-width:320px;max-width:920px;background:linear-gradient(180deg, rgba(6,8,10,0.96), rgba(2,4,6,0.98));padding:16px;border-radius:12px;z-index:9999;display:none;border:1px solid rgba(0,255,216,0.04);box-shadow:0 40px 120px rgba(0,0,0,0.8)}
+  .modal.show{display:block;animation:pop .14s ease forwards}
+  @keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+  .modal img{width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+  .meta{color:var(--muted);font-size:0.92rem}
+  /* footer */
+  footer{margin-top:20px;text-align:center;color:var(--muted);padding:14px;font-size:0.9rem}
+  /* helpers */
+  .flex{display:flex;gap:10px;align-items:center}
+  .right{margin-left:auto}
+  .note{font-size:0.9rem;color:var(--muted)}
+  /* accessibility: focus styles */
+  a:focus, button:focus, input:focus, textarea:focus{outline:2px solid rgba(0,255,216,0.12);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>JANOSIX — Tajemnice Wszechświata</h1>
+    <p class="lead">UFO • Zjawiska paranormalne • Światy równoległe • Fizyka kwantowa — wszystko w jednym miejscu.</p>
+  </header>
+
+  <nav aria-label="Główne menu">
+    <a href="#" data-page="home">Strona główna</a>
+    <a href="#" data-page="gallery">Galeria</a>
+    <a href="#" data-page="map">Mapa & Zgłoszenia</a>
+    <a href="#" data-page="quantum">Symulator Kwantowy</a>
+    <a href="#" data-page="paranormal">Duchowość</a>
+    <a href="#" data-page="about">O projekcie</a>
+  </nav>
+
+  <!-- ===== STRONY (ukrywane/pokazywane) ===== -->
+  <main id="pages">
+
+    <!-- HOME -->
+    <section id="home" class="section">
+      <h2>Witaj w JANOSIX</h2>
+      <div class="two-col">
+        <div>
+          <p class="lead">To interaktywny portal łączący relacje świadków, materiały wizualne i eksperymenty myślowe. Wszystko, co znajdziesz tutaj, ma charakter edukacyjno-hipotetyczny — traktuj to jako punkt startowy do własnych badań i refleksji.</p>
+          <div style="margin-top:14px" class="flex">
+            <button class="btn" id="openGallery">Otwórz galerię</button>
+            <button class="btn ghost small" id="openMap">Przejdź do mapy</button>
+            <div class="right"><button class="btn ghost small" id="toggleMusic">Wyłącz muzykę</button></div>
+          </div>
+          <p style="margin-top:12px" class="note">Twoje zgłoszenia zapisywane są lokalnie w przeglądarce. Dane nie są wysyłane nigdzie bez Twojej zgody.</p>
+        </div>
+        <div>
+          <img alt="Galaktyka" src="https://upload.wikimedia.org/wikipedia/commons/1/19/Stars_and_galaxies_in_the_Northern_Galactic_Cap.jpg" style="border-radius:12px;"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="section" style="display:none">
+      <h2>Galeria dowodów i ilustracji</h2>
+      <p class="lead">Kliknij zdjęcie, aby powiększyć i przeczytać opis.</p>
+      <div class="gallery" id="galleryGrid"></div>
+      <div style="margin-top:12px" class="flex">
+        <button class="btn" id="refreshGallery">Odśwież obrazy</button>
+        <button class="btn ghost small" id="addCustomImage">Dodaj własne zdjęcie</button>
+      </div>
+    </section>
+
+    <!-- MAP & REPORTS -->
+    <section id="map" class="section" style="display:none">
+      <h2>Interaktywna mapa kosmosu i zgłoszenia</h2>
+      <div class="two-col">
+        <div>
+          <div class="map-box" id="mapBox" role="application" aria-label="Interaktywna mapa">
+            <canvas id="mapCanvas"></canvas>
+          </div>
+          <div class="legend">
+            <span class="dot" style="background:#9fe7ff"></span><span style="color:var(--muted)">Gwiazda</span>
+            <span style="width:10px"></span>
+            <span class="dot" style="background:#ff7f7f"></span><span style="color:var(--muted)">Zgłoszenie</span>
+            <span style="width:10px"></span>
+            <span class="dot" style="background:#ffd76a"></span><span style="color:var(--muted)">Nietypowy obiekt</span>
+            <div style="margin-left:auto" class="note">Kliknij mapę, aby dodać testowe zgłoszenie.</div>
+          </div>
+        </div>
+
+        <aside>
+          <div style="position:sticky;top:20px">
+            <div style="margin-bottom:12px" class="card">
+              <form id="reportForm">
+                <label for="r_name">Nazwa / pseudonim</label>
+                <input id="r_name" type="text" placeholder="Twoje imię (opcjonalnie)"/>
+                <label for="r_desc">Opis zdarzenia</label>
+                <textarea id="r_desc" placeholder="Co widziałeś?"></textarea>
+                <label for="r_loc">Lokalizacja / współrzędne (opcjonalne)</label>
+                <input id="r_loc" type="text" placeholder="np. 120,240 lub 'Las, 1999'"/>
+                <label for="r_time">Data / rok</label>
+                <input id="r_time" type="text" placeholder="np. 1994 lub 2025-10-06"/>
+                <label for="r_media">Link do dowodu (obraz/YouTube)</label>
+                <input id="r_media" type="text" placeholder="https://... (opcjonalne)"/>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button id="submitReport" class="btn" type="submit">Zgłoś</button>
+                  <button id="clearReportsBtn" class="btn ghost small" type="button">Wyczyść</button>
+                </div>
+                <p id="reportMsg" class="note"></p>
+              </form>
+            </div>
+
+            <div class="card" style="margin-top:12px;padding:12px;">
+              <h3 style="color:var(--accent);margin:0 0 8px">Eksport / Import</h3>
+              <div style="display:flex;gap:8px">
+                <button id="exportBtn" class="btn">Eksportuj JSON</button>
+                <button id="importBtn" class="btn ghost small">Importuj JSON</button>
+              </div>
+              <p class="note" style="margin-top:8px">Eksportuj lokalne zgłoszenia lub importuj kopię z innej przeglądarki.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- QUANTUM -->
+    <section id="quantum" class="section" style="display:none">
+      <h2>Symulator Energii Kwantowej — efekt wizualny</h2>
+      <p class="lead">Porusz myszką lub dotykaj ekranu — obserwuj, jak "cząstki energii" reagują.</p>
+      <div style="height:360px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.02)">
+        <canvas id="quantumCanvas" style="width:100%;height:360px;display:block;"></canvas>
+      </div>
+      <p class="note" style="margin-top:10px">To wizualizacja inspirowana chmurą prawdopodobieństwa i falami kwantowymi — element edukacyjny i estetyczny.</p>
+    </section>
+
+    <!-- PARANORMAL -->
+    <section id="paranormal" class="section" style="display:none">
+      <h2>Duchowość i zjawiska nadprzyrodzone</h2>
+      <p class="lead">Miejsce, w którym ludzie mogą dzielić się historiami i relacjami — anegdoty, legendy i przypadki.</p>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <form id="storyForm" class="card">
+            <label>Tytuł historii</label>
+            <input id="s_title" type="text" placeholder="Tytuł..." />
+            <label>Twoja relacja / opis</label>
+            <textarea id="s_body" placeholder="Opowiedz swoją historię..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button id="submitStory" class="btn" type="button">Dodaj historię</button>
+              <button id="clearStories" class="btn ghost small" type="button">Wyczyść</button>
+            </div>
+            <p class="note">Historie zapisują się lokalnie i można je eksportować/importować.</p>
+          </form>
+        </div>
+
+        <div style="flex:1;min-width:280px">
+          <div id="storiesList" class="card" style="max-height:360px;overflow:auto;padding:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section" style="display:none">
+      <h2>O projekcie JANOSIX</h2>
+      <p class="lead">JANOSIX to osobisty projekt-katalog idei i relacji o tajemnicach wszechświata. Możesz używać go jako notatnika badań, galerii i miejsca do budowania własnych hipotez.</p>
+      <p class="note">Projekt nie publikuje Twoich danych nigdzie bez zgody — wszystko jest domyślnie lokalne (localStorage). Jeśli chcesz podzielić się z innymi, użyj eksportu JSON i prześlij ręcznie.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="flex" style="justify-content:center;align-items:center;">
+      <div class="note">© 2025 JANOSIX — Wszystkie materiały są do celów edukacyjnych i hipotez. Szanuj prywatność innych.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== MODAL (podgląd obrazu / zgłoszenia) ===== -->
+<div id="modal" class="modal" role="dialog" aria-hidden="true">
+  <div id="modalContent"></div>
+  <div style="text-align:right;margin-top:10px">
+    <button id="closeModal" class="btn ghost small">Zamknij</button>
+  </div>
+</div>
+
+<!-- ===== TŁO AUDIO ===== -->
+<audio id="bgAudio" loop crossorigin>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_17b3f96e8d.mp3?filename=space-ambient-110059.mp3" type="audio/mp3">
+  <!-- fallback -->
+</audio>
+
+<script>
+/* ================== Inicjalizacja zmiennych i helpery ================== */
+const pages = document.querySelectorAll('nav a');
+const sections = document.querySelectorAll('main section');
+function showPage(id){
+  sections.forEach(s=> s.style.display = (s.id===id ? 'block' : 'none'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+pages.forEach(a=> a.addEventListener('click', (ev)=>{
+  ev.preventDefault();
+  const id = a.getAttribute('data-page');
+  showPage(id);
+}));
+
+// default show
+showPage('home');
+
+// Modal helpers
+const modal = document.getElementById('modal');
+const modalContent = document.getElementById('modalContent');
+document.getElementById('closeModal').addEventListener('click', ()=> { modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); });
+
+function openModal(html){
+  modalContent.innerHTML = html;
+  modal.classList.add('show'); modal.setAttribute('aria-hidden','false');
+}
+
+/* ================== MUZYKA TŁA (toggle) ================== */
+const bgAudio = document.getElementById('bgAudio');
+const musicBtn = document.getElementById('toggleMusic');
+let audioStarted = false;
+function startAudioIfNeeded(){
+  if(!audioStarted){
+    bgAudio.volume = 0.14;
+    bgAudio.play().catch(()=>{/*blocked until user interacts*/});
+    audioStarted = true;
+    musicBtn.textContent = 'Wyłącz muzykę';
+  }
+}
+musicBtn.addEventListener('click', ()=>{
+  if(bgAudio.paused){ bgAudio.play(); musicBtn.textContent='Wyłącz muzykę'; } else { bgAudio.pause(); musicBtn.textContent='Włącz muzykę'; }
+});
+// start after any user gesture
+['click','keydown','mousemove','touchstart'].forEach(evt=> window.addEventListener(evt, startAudioIfNeeded, {once:true}));
+
+/* ================== GALERIA (dynamiczna) ================== */
+const galleryGrid = document.getElementById('galleryGrid');
+const initialImages = [
+  {src:'https://upload.wikimedia.org/wikipedia/commons/3/3c/Ghostly_figure_in_a_dark_room.jpg', title:'Zjawa w ciemnym pokoju', desc:'Ilustracja relacji o zjwach (źródło: Wikimedia Commons).'},
+  {src:'https://upload.wikimedia.org/wikipedia/commons/4/4d/Cursed_doll_in_glass_case.jpg', title:'Przeklęta lalka (ilustracja)', desc:'Przykładowy obiekt przypisywany do historii o klątwach.'},
+  {src:'https://upload.wikimedia.org/wikipedia/commons/7/7a/Quantum_field_lines_visualization.jpg', title:'Wizualizacja pola kwantowego', desc:'Ilustracja koncepcji pola kwantowego.'},
+  {src:'https://upload.wikimedia.org/wikipedia/commons/1/19/Stars_and_galaxies_in_the_Northern_Galactic_Cap.jpg', title:'Gwiazdy i galaktyki', desc:'Obserwacje kosmiczne i fotografia głębokiego nieba.'}
+];
+
+function renderGallery(arr){
+  galleryGrid.innerHTML = '';
+  arr.forEach((it,idx)=>{
+    const img = document.createElement('img');
+    img.src = it.src; img.alt = it.title || ('Image '+idx);
+    img.loading = 'lazy';
+    img.addEventListener('click', ()=> openModal(`<img src="${it.src}" alt="${it.title}" /><div class="meta"><strong>${it.title}</strong><p>${it.desc||''}</p></div>`));
+    galleryGrid.appendChild(img);
+  });
+}
+renderGallery(initialImages);
+document.getElementById('refreshGallery').addEventListener('click', ()=> renderGallery(initialImages));
+document.getElementById('openGallery').addEventListener('click', ()=> showPage('gallery'));
+document.getElementById('addCustomImage').addEventListener('click', ()=>{
+  const url = prompt('Podaj URL obrazu (https://...)');
+  if(url){ const title = prompt('Tytuł (opcjonalnie)') || 'Obraz użytkownika'; initialImages.push({src:url,title,desc:'Dodane ręcznie'}); renderGallery(initialImages); }
+});
+
+/* ================== MAPA (canvas interaktywny) ================== */
+const mapCanvas = document.getElementById('mapCanvas');
+const mapCtx = mapCanvas.getContext('2d');
+let DPR = window.devicePixelRatio || 1;
+function resizeMap(){
+  DPR = window.devicePixelRatio || 1;
+  mapCanvas.width = mapCanvas.clientWidth * DPR;
+  mapCanvas.height = mapCanvas.clientHeight * DPR;
+  mapCtx.setTransform(DPR,0,0,DPR,0,0);
+  drawMap();
+}
+window.addEventListener('resize', ()=> { resizeMap(); resizeQuantum(); });
+
+// generuj gwiazdy
+let stars = [], reports = [];
+function genStars(){
+  stars = [];
+  const w = mapCanvas.clientWidth, h = mapCanvas.clientHeight;
+  const count = Math.floor((w*h)/30000) + 80;
+  for(let i=0;i<count;i++){
+    stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+0.4,bright:0.45+Math.random()*0.9,id:'S'+i});
+  }
+}
+function drawMap(){
+  const w = mapCanvas.clientWidth, h = mapCanvas.clientHeight;
+  mapCtx.clearRect(0,0,w,h);
+  // tło gradient
+  const g = mapCtx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'rgba(0,8,16,0.6)'); g.addColorStop(1,'rgba(0,0,6,0.9)');
+  mapCtx.fillStyle = g; mapCtx.fillRect(0,0,w,h);
+  // gwiazdy
+  for(const s of stars){
+    mapCtx.beginPath();
+    mapCtx.fillStyle = `rgba(180,220,255,${s.bright})`;
+    mapCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    mapCtx.fill();
+  }
+  // reports
+  for(const r of reports){
+    mapCtx.beginPath();
+    mapCtx.fillStyle = 'rgba(255,110,110,0.95)';
+    mapCtx.arc(r.x, r.y, 6,0,Math.PI*2); mapCtx.fill();
+    mapCtx.beginPath();
+    mapCtx.strokeStyle = 'rgba(255,200,120,0.35)'; mapCtx.lineWidth = 1.8;
+    mapCtx.arc(r.x,r.y,12,0,Math.PI*2); mapCtx.stroke();
+  }
+}
+mapCanvas.addEventListener('click', function(e){
+  const rect = mapCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left);
+  const y = (e.clientY - rect.top);
+  // czy klik w raport?
+  for(const r of reports){
+    if(Math.hypot(r.x-x,r.y-y) < 10){ openModal(`<div class="meta"><strong>${r.name||'Anonim'}</strong> — ${r.time||'brak daty'}<p>${r.desc||''}</p><p><em>${r.loc||''}</em></p>${r.media?'<p><a href="'+r.media+'" target="_blank">Dowód / media</a></p>':''}</div>`); return; }
+  }
+  // dodaj testowe zgłoszenie
+  if(confirm('Dodać testowe zgłoszenie w tym miejscu?')){
+    const newR = {id:'R'+Date.now(),x,y,name:'Test',desc:'Ręcznie dodane z mapy',loc:'map',time:new Date().toISOString().split('T')[0],media:''};
+    reports.push(newR); saveReports(); drawMap();
+  }
+});
+
+// reports localStorage
+function saveReports(){ localStorage.setItem('janosix_reports_v1', JSON.stringify(reports)); }
+function loadReports(){ const raw = localStorage.getItem('janosix_reports_v1'); reports = raw ? JSON.parse(raw) : []; drawMap(); }
+document.getElementById('clearReportsBtn').addEventListener('click', ()=> { if(confirm('Wyczyścić lokalne zgłoszenia?')){ reports=[]; saveReports(); drawMap(); } });
+
+document.getElementById('reportForm').addEventListener('submit', (ev)=>{
+  ev.preventDefault();
+  const r = {
+    id:'R'+Date.now(),
+    name: document.getElementById('r_name').value || 'Anonim',
+    desc: document.getElementById('r_desc').value || 'Brak opisu',
+    loc: document.getElementById('r_loc').value || '',
+    time: document.getElementById('r_time').value || new Date().toISOString().split('T')[0],
+    media: document.getElementById('r_media').value || '',
+    x: Math.random()*mapCanvas.clientWidth,
+    y: Math.random()*mapCanvas.clientHeight
+  };
+  // jeśli lokacja wygląda jak "x,y"
+  const coords = (document.getElementById('r_loc').value||'').split(',').map(s=>parseFloat(s));
+  if(coords.length>=2 && !isNaN(coords[0]) && !isNaN(coords[1])){ r.x = Math.max(8,Math.min(mapCanvas.clientWidth-8,coords[0])); r.y = Math.max(8,Math.min(mapCanvas.clientHeight-8,coords[1])); }
+  reports.push(r); saveReports(); drawMap();
+  document.getElementById('reportMsg').textContent = 'Zgłoszenie zapisane lokalnie.';
+  setTimeout(()=> document.getElementById('reportMsg').textContent = '',3500);
+  document.getElementById('reportForm').reset();
+});
+
+// export/import
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify(reports,null,2);
+  const blob = new Blob([data], {type:'application/json'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'janosix_reports.json'; a.click(); URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const txt = prompt('Wklej JSON zgłoszeń, aby zaimportować:');
+  try{ const arr = JSON.parse(txt); if(Array.isArray(arr)){ reports = arr; saveReports(); drawMap(); alert('Import zakończony.'); } else alert('Nieprawidłowy format.'); } catch(e){ alert('Błąd parsowania JSON.'); }
+});
+
+/* ================== STORIES (paranormal) ================== */
+let stories = [];
+function loadStories(){ const raw = localStorage.getItem('janosix_stories_v1'); stories = raw ? JSON.parse(raw) : []; renderStories(); }
+function saveStories(){ localStorage.setItem('janosix_stories_v1', JSON.stringify(stories)); }
+document.getElementById('submitStory').addEventListener('click', ()=>{
+  const title = document.getElementById('s_title').value || 'Bez tytułu';
+  const body = document.getElementById('s_body').value || '';
+  stories.unshift({id:'S'+Date.now(),title,body,time:new Date().toISOString()});
+  saveStories(); renderStories();
+  document.getElementById('s_title').value=''; document.getElementById('s_body').value='';
+});
+document.getElementById('clearStories').addEventListener('click', ()=> { if(confirm('Wyczyścić wszystkie lokalne historie?')){ stories=[]; saveStories(); renderStories(); }});
+function renderStories(){
+  const el = document.getElementById('storiesList'); el.innerHTML='';
+  if(stories.length===0){ el.innerHTML = '<p class="note">Brak historii — dodaj pierwszą!</p>'; return; }
+  stories.forEach(s=>{
+    const d = document.createElement('div'); d.style.marginBottom='12px';
+    d.innerHTML = `<strong style="color:var(--accent)">${s.title}</strong> <div class="note" style="margin-top:6px">${s.body}</div><div class="note" style="margin-top:6px;font-size:0.85rem">Dodano: ${new Date(s.time).toLocaleString()}</div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ================== QUANTUM CANVAS (visualizer) ================== */
+const qCanvas = document.getElementById('quantumCanvas');
+const qCtx = qCanvas.getContext('2d');
+let particles = [], qDPR = window.devicePixelRatio || 1;
+function resizeQuantum(){
+  qDPR = window.devicePixelRatio || 1;
+  qCanvas.width = qCanvas.clientWidth * qDPR;
+  qCanvas.height = qCanvas.clientHeight * qDPR;
+  qCtx.setTransform(qDPR,0,0,qDPR,0,0);
+}
+function initQuantum(){
+  particles = [];
+  const w = qCanvas.clientWidth || 800, h = qCanvas.clientHeight || 360;
+  for(let i=0;i<160;i++){
+    particles.push({
+      x: Math.random()*w, y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.8, vy: (Math.random()-0.5)*0.8,
+      size: Math.random()*2+0.6, hue: Math.random()*360
+    });
+  }
+  resizeQuantum();
+  requestAnimationFrame(quantumTick);
+}
+let mouse = {x:-9999,y:-9999};
+qCanvas.addEventListener('mousemove', (e)=>{ const r=qCanvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+qCanvas.addEventListener('touchmove', (e)=>{ const t=e.touches[0]; const r=qCanvas.getBoundingClientRect(); mouse.x=t.clientX-r.left; mouse.y=t.clientY-r.top; },{passive:true});
+qCanvas.addEventListener('mouseleave', ()=>{ mouse.x=-9999; mouse.y=-9999; });
+
+function quantumTick(){
+  const w = qCanvas.clientWidth, h = qCanvas.clientHeight;
+  qCtx.clearRect(0,0,w,h);
+  // background subtle
+  const grad = qCtx.createLinearGradient(0,0,w,h); grad.addColorStop(0,'rgba(2,6,10,0.6)'); grad.addColorStop(1,'rgba(0,0,6,0.8)');
+  qCtx.fillStyle = grad; qCtx.fillRect(0,0,w,h);
+  for(const p of particles){
+    if(mouse.x>-9000){
+      const dx = mouse.x - p.x, dy = mouse.y - p.y;
+      const d = Math.max(20, Math.hypot(dx,dy));
+      p.vx += (dx/d)*0.09/d; p.vy += (dy/d)*0.09/d;
+    } else { p.vx += (Math.random()-0.5)*0.02; p.vy += (Math.random()-0.5)*0.02; }
+    p.x += p.vx + Math.sin((p.x+p.y+Date.now()/5000))*0.12;
+    p.y += p.vy + Math.cos((p.x-p.y+Date.now()/3000))*0.09;
+    if(p.x<0) p.x = w; if(p.x>w) p.x=0; if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+    // glow
+    qCtx.beginPath();
+    qCtx.fillStyle = `hsla(${p.hue},80%,60%,0.06)`; qCtx.arc(p.x,p.y,p.size*8,0,Math.PI*2); qCtx.fill();
+    qCtx.beginPath(); qCtx.fillStyle = `hsla(${p.hue},85%,65%,0.9)`; qCtx.arc(p.x,p.y,p.size,0,Math.PI*2); qCtx.fill();
+  }
+  // subtle lines
+  qCtx.beginPath(); qCtx.strokeStyle='rgba(160,240,255,0.03)';
+  for(let i=0;i<particles.length;i+=8){ const a=particles[i], b=particles[(i+4)%particles.length]; qCtx.moveTo(a.x,a.y); qCtx.lineTo(b.x,b.y); }
+  qCtx.stroke();
+  requestAnimationFrame(quantumTick);
+}
+
+/* ================== MATRIX BACKGROUND CANVAS ================== */
+const matrixCanvas = document.createElement('canvas');
+matrixCanvas.id = 'matrixBG';
+matrixCanvas.style.position='fixed'; matrixCanvas.style.left=0; matrixCanvas.style.top=0;
+matrixCanvas.style.width='100%'; matrixCanvas.style.height='100%'; matrixCanvas.style.zIndex='-3'; matrixCanvas.style.opacity='0.12';
+document.body.appendChild(matrixCanvas);
+const mCtx = matrixCanvas.getContext('2d');
+let matrixCols=[];
+function resizeMatrixFull(){
+  matrixCanvas.width = window.innerWidth; matrixCanvas.height = window.innerHeight;
+  const fontSize = 14; const cols = Math.floor(matrixCanvas.width / fontSize);
+  matrixCols = Array(cols).fill(0).map(()=>Math.random()*matrixCanvas.height);
+}
+function matrixTick(){
+  mCtx.fillStyle = 'rgba(0,0,0,0.06)'; mCtx.fillRect(0,0,matrixCanvas.width,matrixCanvas.height);
+  mCtx.fillStyle = 'rgba(0,255,170,0.9)'; mCtx.font = '14px monospace';
+  for(let i=0;i<matrixCols.length;i++){
+    const ch = String.fromCharCode(0x30A0 + Math.random()*96);
+    const x = i*14; const y = matrixCols[i];
+    mCtx.fillText(ch,x,y);
+    if(y>matrixCanvas.height && Math.random()>0.975) matrixCols[i]=0;
+    matrixCols[i]+=18;
+  }
+  requestAnimationFrame(matrixTick);
+}
+
+/* ================== INIT SEQUENCE (resize, gen) ================== */
+function initialSetup(){
+  // sizes
+  document.querySelectorAll('canvas').forEach(c=> { c.width = c.clientWidth * (window.devicePixelRatio||1); c.height = c.clientHeight * (window.devicePixelRatio||1); });
+  // map
+  genStars(); resizeMap();
+  loadReports(); resizeMap();
+  // gallery done earlier
+  loadStories(); // stories
+  initQuantum(); // quantum visualizer uses its own resize
+  resizeMatrixFull(); matrixTick();
+  // load audio quietly
+  try{ bgAudio.volume = 0.12; bgAudio.play().catch(()=>{/* ok */}); }catch(e){}
+}
+window.addEventListener('load', initialSetup);
+window.addEventListener('resize', ()=>{ resizeMap(); resizeQuantum(); resizeMatrixFull(); });
+
+/* ================== small helpers: resize map implementation uses client sizes ========= */
+function resizeMap(){
+  const box = document.getElementById('mapBox');
+  mapCanvas.style.width = '100%'; mapCanvas.style.height = '100%';
+  mapCanvas.width = box.clientWidth * (window.devicePixelRatio||1);
+  mapCanvas.height = box.clientHeight * (window.devicePixelRatio||1);
+  mapCtx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  // re-generate stars on size change for visual density
+  genStars(); drawMap();
+}
+
+/* ========== tiny UX enhancements =========== */
+document.getElementById('openMap').addEventListener('click', ()=> showPage('map'));
+document.getElementById('openGallery').addEventListener('click', ()=> showPage('gallery'));
+
+/* ========= Load previously saved data at start ========= */
+if(!localStorage.getItem('janosix_initialized_v1')){ localStorage.setItem('janosix_initialized_v1', '1'); }
+loadStories(); loadReports();
+
+/* ========== optional: start quantum canvas once page shown ========== */
+/* handled by initialSetup() */
+</script>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JANOSIX - Kosmiczna Głębia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Poppins:wght@300;500&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: #ccecff;
+  background: radial-gradient(ellipse at bottom, #0a0026 0%, #000 100%);
+  overflow-x: hidden;
+}
+
+header {
+  text-align: center;
+  padding: 80px 20px;
+  color: #a8d8ff;
+}
+header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem;
+  color: #64b5ff;
+  text-shadow: 0 0 20px #3bb2ff, 0 0 40px #001122;
+}
+header p {
+  color: #88ccff;
+  letter-spacing: 1px;
+}
+
+section {
+  max-width: 1000px;
+  margin: 60px auto;
+  padding: 30px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid #224466;
+  border-radius: 15px;
+  box-shadow: 0 0 30px rgba(0,128,255,0.3);
+}
+
+h2 {
+  color: #66ccff;
+  font-family: 'Orbitron', sans-serif;
+  border-bottom: 1px solid #224466;
+  padding-bottom: 10px;
+}
+
+p, li {
+  line-height: 1.8;
+}
+
+img {
+  width: 100%;
+  border-radius: 12px;
+  margin: 15px 0;
+  box-shadow: 0 0 15px rgba(0,128,255,0.2);
+}
+
+/* Interaktywna planeta */
+#planet {
+  width: 400px;
+  height: 400px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #99ccff, #002244 70%);
+  box-shadow: inset -20px -20px 50px rgba(0,0,50,0.7), 0 0 50px #3bb2ff;
+  animation: rotate 30s linear infinite;
+  transform-style: preserve-3d;
+}
+@keyframes rotate {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+/* Kwantowe linie tła */
+canvas#bg {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: -1;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at bottom, #0a0026, #000);
+}
+
+/* Formularze */
+textarea {
+  width: 100%;
+  height: 120px;
+  background: rgba(0,0,40,0.6);
+  border: 1px solid #66ccff;
+  color: #aee6ff;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+button {
+  background: #002244;
+  border: 1px solid #66ccff;
+  color: #aee6ff;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+button:hover {
+  background: #0055aa;
+}
+
+/* Stopka */
+footer {
+  text-align: center;
+  padding: 40px;
+  color: #88ccff;
+  font-size: 0.9rem;
+  border-top: 1px solid #112233;
+  margin-top: 80px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- Muzyka relaksacyjna -->
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/audio/2023/03/07/audio_0e12e36d61.mp3" type="audio/mpeg">
+</audio>
+
+<header>
+  <h1>JANOSIX - Kosmiczna Głębia</h1>
+  <p>Wyprawa w najdalsze zakątki świadomości, nauki i wszechświata</p>
+</header>
+
+<section>
+  <h2>🛸 UFO i Tajemnice Przestrzeni</h2>
+  <p>Światło przelatujące bezdźwięcznie, nagłe zniknięcia i spotkania trzeciego stopnia. Od starożytnego Egiptu po współczesność, świadkowie opisują obiekty o niewyjaśnionej naturze. Niektórzy sugerują, że obcy nie przybywają z kosmosu, ale z równoległych wymiarów.</p>
+  <img src="https://cdn.pixabay.com/photo/2020/08/24/11/00/ufo-5514860_1280.jpg">
+</section>
+
+<section>
+  <h2>⚛️ Energia i Fizyka Kwantowa</h2>
+  <p>Świat cząstek podlega zasadom, które przeczą logice — teleportacja informacji, splątanie i równoległe stany. Komputery kwantowe już potrafią obliczać rzeczy, które klasyczny procesor wykonywałby tysiące lat. Jeśli nauczyliśmy się manipulować atomami, może kiedyś nauczymy się zmieniać rzeczywistość?</p>
+  <img src="https://cdn.pixabay.com/photo/2018/02/10/22/17/universe-3146971_1280.jpg">
+</section>
+
+<section>
+  <h2>🪐 Interaktywna Planeta</h2>
+  <div id="planet"></div>
+  <p>Symulacja rotacji planety — obserwuj, jak światło odbija się od jej powierzchni. Przypomnienie, że nasza planeta to tylko jeden z nieskończenie wielu światów.</p>
+</section>
+
+<section>
+  <h2>👁️‍🗨️ Zjawiska Paranormalne</h2>
+  <p>Ludzie od wieków opisują zjawy, wizje i kontakty z innym wymiarem. Niezależnie od kultury — od duchów przodków po istoty światła — zawsze czuli, że świat jest głębszy niż widzialne spektrum.</p>
+  <img src="https://cdn.pixabay.com/photo/2019/02/14/18/16/fantasy-3990882_1280.jpg">
+</section>
+
+<section>
+  <h2>📡 Prześlij swoją historię</h2>
+  <p>Podziel się własnym doświadczeniem — UFO, sny, duchy, synchroniczność lub coś, co trudno wyjaśnić.</p>
+  <textarea placeholder="Opisz swoje doświadczenie..."></textarea>
+  <button>Prześlij</button>
+</section>
+
+<footer>
+  <p>© 2025 JANOSIX — Tajemnice Wszechświata i Świadomości</p>
+</footer>
+
+<script>
+// Tło kwantowe
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+let particles = [];
+for (let i = 0; i < 150; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 1
+  });
+}
+function animate() {
+  ctx.fillStyle = 'rgba(0, 0, 30, 0.2)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#66ccff';
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
